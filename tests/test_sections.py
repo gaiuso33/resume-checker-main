@@ -8,6 +8,9 @@ from app.services.scoring import calculate_structure_score
 from app.services.sections import find_missing_sections, find_sections
 
 
+OTHER = "Projects (or Certifications, Awards or Volunteering)"
+
+
 @pytest.mark.parametrize("line, sections", [
     ("Experience", ["Experience"]),
     ("WORK EXPERIENCE", ["Experience"]),
@@ -16,12 +19,18 @@ from app.services.sections import find_missing_sections, find_sections
     ("Professional Background", ["Experience"]),
     ("Internships", ["Experience"]),
     ("Academic Background", ["Education"]),
-    ("Education & Certifications", ["Education"]),
+    ("Education & Certifications", ["Education", OTHER]),
     ("Technical Skills", ["Skills"]),
     ("Core Competencies", ["Skills"]),
     ("Skills: Python, SQL", ["Skills"]),
-    ("Personal Projects", ["Projects"]),
-    ("Skills and Projects", ["Skills", "Projects"]),
+    ("Personal Projects", [OTHER]),
+    ("Certifications", [OTHER]),
+    ("Licenses & Certifications", [OTHER]),
+    ("AWARDS AND HONOURS", [OTHER]),
+    ("Key Achievements", [OTHER]),
+    ("Volunteering", [OTHER]),
+    ("Volunteer Experience", ["Experience", OTHER]),
+    ("Skills and Projects", ["Skills", OTHER]),
     ("• 2. Education", ["Education"]),
     ("E D U C A T I O N", ["Education"]),
     ("W O R K  H I S T O R Y", ["Experience"]),
@@ -51,6 +60,9 @@ def test_headings_are_recognised(line, sections):
     "PROJECT MANAGER Acme Ltd",
     "INEXPERIENCED",
     "GitHub",
+    "Won an award for best sales",
+    "Volunteered at a local school",
+    "Award-winning teacher, Lagos",
     "Led projects: website and app",
     "",
 ])
@@ -62,8 +74,15 @@ def test_score_counts_sections():
     resume = "Work History\nSold shoes\nEducation\nB.Sc. Statistics"
 
     assert calculate_structure_score(resume) == 50
-    assert find_missing_sections(resume) == ["Skills", "Projects"]
+    assert find_missing_sections(resume) == ["Skills", OTHER]
     assert calculate_structure_score("inexperienced, skillset, uneducated") == 0
+
+
+def test_full_score_without_a_projects_section():
+    resume = "Experience\nEducation\nSkills\nCertifications"
+
+    assert calculate_structure_score(resume) == 100
+    assert find_missing_sections(resume) == []
 
 
 def analyze(*lines):
@@ -82,8 +101,8 @@ def analyze(*lines):
 def test_page_lists_missing_sections():
     page = analyze("Experience", "Education", "Built things with Python")
 
-    assert "Sections not found: Skills, Projects" in page
-    assert "find these sections: Skills, Projects" in page
+    assert f"Sections not found: Skills, {OTHER}" in page
+    assert f"find these sections: Skills, {OTHER}" in page
 
 
 def test_page_says_when_nothing_is_missing():
