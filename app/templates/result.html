@@ -96,16 +96,60 @@
       {% endif %}
     </div>
 
-    <button onclick="downloadPDF()"
-      class="w-full bg-blue-600 hover:bg-blue-700 transition text-white font-semibold p-3 rounded-lg">
+    <button id="exportButton" type="button" onclick="downloadPDF()"
+      class="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 transition text-white font-semibold p-3 rounded-lg">
       Export PDF Report
     </button>
+    <p id="exportError" role="alert" class="hidden text-red-300 text-sm mt-3 text-center">
+      The report could not be created. Please try again.
+    </p>
 
   </div>
 <p class="text-gray-500 text-sm mt-6 text-center">
             Built by Oluwole Gaius Ayokunle • Flask + TailwindCSS
         </p>
 <script>
+const reportData = {{ {
+  "overall_score": overall_score,
+  "skill_score": skill_score,
+  "structure_score": structure_score,
+  "matched": matched,
+  "missing": missing,
+  "recommendations": recommendations,
+  "bullet_suggestions": bullet_suggestions
+} | tojson }};
+
+async function downloadPDF() {
+  const button = document.getElementById("exportButton");
+  const error = document.getElementById("exportError");
+
+  button.disabled = true;
+  error.classList.add("hidden");
+
+  try {
+    const response = await fetch("{{ url_for('export.export_pdf') }}", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(reportData)
+    });
+    if (!response.ok) throw new Error(`Export failed: ${response.status}`);
+
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "resume_report.pdf";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (err) {
+    console.error(err);
+    error.classList.remove("hidden");
+  } finally {
+    button.disabled = false;
+  }
+}
+
 document.addEventListener("DOMContentLoaded", function () {
 
   const matchedCount = Number("{{ matched|length if matched else 0 }}");
