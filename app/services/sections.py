@@ -15,18 +15,24 @@ SECTION_TERMS = {
         "skills", "skill", "competencies", "competences", "expertise", "proficiencies",
         "tech stack", "technologies",
     ],
-    "Projects": ["project", "projects", "portfolio"],
+    # Projects do not suit every job, so similar evidence counts in their place
+    "Projects (or Certifications, Awards or Volunteering)": [
+        "project", "projects", "portfolio",
+        "certification", "certifications", "certificate", "certificates", "licenses", "licences",
+        "award", "awards", "honors", "honours", "achievements", "accomplishments",
+        "volunteer", "volunteering", "community service",
+    ],
 }
 
 # ...and any other words must come from this list, so a sentence is not a heading
 OTHER_HEADING_WORDS = set("""
-    a academic achievements activities additional and areas awards background career
-    certifications certificates clinical core courses creative design development
+    a academic activities additional and areas background career
+    clinical core courses creative design development
     extracurricular freelance hard history industry interests it key languages
     leadership main major my notable of open other personal practical professional
     qualifications recent related relevant research responsibilities school selected
     set sets side soft software source strengths summary teaching technical tools
-    training university volunteer volunteering work
+    training university work
 """.split())
 
 TERM_PATTERNS = {
