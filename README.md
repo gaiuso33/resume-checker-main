@@ -13,6 +13,13 @@ Resume Checker Pro is a Flask-based ATS resume analyzer that allows users to upl
 - Charts (Pie chart + Score breakdown)
 - Export professional PDF report
 
+## Adding skills
+Skills are listed in `app/data/skills.json`, grouped by field. Each one has a list of other spellings, for example `"Node.js": ["Node"]`. Differences in capitals, hyphens and spaces are handled for you.
+
+- `everyday_words`: skills such as Go and Excel that are also ordinary words. They only count in a list or after words such as "using".
+- `case_sensitive`: short forms such as HR that only count in capitals.
+- `implies`: skills that include another one, such as PostgreSQL and SQL.
+
 ## Tech Stack
 - Python (Flask)
 - TailwindCSS (UI)

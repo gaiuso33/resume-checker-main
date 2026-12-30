@@ -8,6 +8,8 @@ from app.services.report import build_report
 export_bp = Blueprint("export", __name__, url_prefix="/export")
 
 SCORE_FIELDS = ("overall_score", "skill_score", "structure_score")
+# These are None when the job description lists no known skills
+OPTIONAL_SCORES = ("overall_score", "skill_score")
 LIST_FIELDS = ("matched", "missing", "recommendations", "bullet_suggestions")
 
 
@@ -17,7 +19,8 @@ def is_valid_report(data):
 
     # type() rather than isinstance(), because True and False count as ints
     scores_ok = all(
-        type(data.get(field)) is int and 0 <= data[field] <= 100
+        (type(data.get(field)) is int and 0 <= data[field] <= 100)
+        or (field in OPTIONAL_SCORES and field in data and data[field] is None)
         for field in SCORE_FIELDS
     )
     lists_ok = all(
