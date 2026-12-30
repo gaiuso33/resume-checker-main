@@ -1,6 +1,4 @@
-import os
-from flask import Blueprint, render_template, request, current_app
-from werkzeug.utils import secure_filename
+from flask import Blueprint, render_template, request
 
 from app.services.pdf_extractor import extract_text_from_pdf
 from app.services.skill_matcher import compare_skills
@@ -32,11 +30,8 @@ def index():
     if not allowed_file(resume_file.filename):
         return render_template("index.html", error="Only PDF resumes are allowed.")
 
-    filename = secure_filename(resume_file.filename)
-    upload_path = os.path.join(current_app.config["UPLOAD_FOLDER"], filename)
-    resume_file.save(upload_path)
-
-    resume_text = extract_text_from_pdf(upload_path)
+    # Read straight from the request, so the resume is never saved under a name
+    resume_text = extract_text_from_pdf(resume_file.stream)
 
     resume_skills, job_skills, matched, missing, extra = compare_skills(resume_text, job_description)
 
