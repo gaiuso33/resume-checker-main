@@ -1,3 +1,5 @@
+from app.services.sections import SECTION_TERMS, find_sections
+
 def calculate_skill_score(job_skills, matched_skills):
     """Return None when the job lists no known skills, because there is nothing to score."""
     if not job_skills:
@@ -6,14 +8,7 @@ def calculate_skill_score(job_skills, matched_skills):
     return int((len(matched_skills) / len(job_skills)) * 100)
 
 def calculate_structure_score(resume_text):
-    required_sections = ["experience", "education", "skills", "projects"]
-    score = 0
-
-    for section in required_sections:
-        if section.lower() in resume_text.lower():
-            score += 25
-
-    return score
+    return int(len(find_sections(resume_text)) / len(SECTION_TERMS) * 100)
 
 def calculate_overall_score(skill_score, structure_score):
     if skill_score is None:
