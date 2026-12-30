@@ -25,7 +25,7 @@ Skills are listed in `app/data/skills.json`, grouped by field. Each one has a li
 - Python (Flask)
 - TailwindCSS (UI)
 - Chart.js (Charts)
-- PyPDF2 (PDF extraction)
+- pypdf (PDF extraction)
 - ReportLab (PDF export)
 
 ## Setup Instructions
@@ -35,3 +35,13 @@ Clone the repo and install dependencies:
 pip install -r requirements.txt
 python run.py
 ```
+
+Use Python 3.13, the version in `.python-version`. Set `FLASK_DEBUG=1` to turn on debug mode while developing.
+
+## Running the tests
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+The tests also run on every pull request.

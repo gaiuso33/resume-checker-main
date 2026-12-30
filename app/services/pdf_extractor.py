@@ -1,4 +1,4 @@
-import PyPDF2
+import pypdf
 
 
 class ResumeReadError(Exception):
@@ -14,10 +14,10 @@ NO_TEXT = (
 
 
 def extract_text_from_pdf(pdf_file):
-    # Damaged files make PyPDF2 raise many unrelated errors (KeyError, TypeError,
+    # Damaged files make pypdf raise many unrelated errors (KeyError, TypeError,
     # RecursionError and more), so any failure to parse is treated the same way.
     try:
-        reader = PyPDF2.PdfReader(pdf_file)
+        reader = pypdf.PdfReader(pdf_file)
         locked = reader.is_encrypted and not opens_without_password(reader)
     except Exception as error:
         raise ResumeReadError(DAMAGED) from error
@@ -42,5 +42,5 @@ def opens_without_password(reader):
     try:
         return bool(reader.decrypt(""))
     except Exception:
-        # Raised for encryption types PyPDF2 cannot handle
+        # Raised for encryption types pypdf cannot handle
         return False
