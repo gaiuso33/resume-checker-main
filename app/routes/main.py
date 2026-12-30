@@ -3,7 +3,8 @@ from flask import Blueprint, current_app, render_template, request
 from app.services.pdf_extractor import ResumeReadError, extract_text_from_pdf
 from app.services.skill_matcher import compare_skills
 from app.services.scoring import calculate_skill_score, calculate_structure_score, calculate_overall_score
-from app.services.recommendations import generate_recommendations
+from app.services.recommendations import generate_recommendations, recommend_sections
+from app.services.sections import find_missing_sections
 from app.services.resume_optimizer import rewrite_bullets
 
 main_bp = Blueprint("main", __name__)
@@ -44,7 +45,8 @@ def index():
     structure_score = calculate_structure_score(resume_text)
     overall_score = calculate_overall_score(skill_score, structure_score)
 
-    recommendations = generate_recommendations(job_skills, missing)
+    missing_sections = find_missing_sections(resume_text)
+    recommendations = generate_recommendations(job_skills, missing) + recommend_sections(missing_sections)
     bullet_suggestions = rewrite_bullets(resume_text)
 
     return render_template(
@@ -53,6 +55,7 @@ def index():
         skill_score=skill_score,
         job_skill_count=len(job_skills),
         structure_score=structure_score,
+        missing_sections=missing_sections,
         matched=matched,
         missing=missing,
         extra=extra,

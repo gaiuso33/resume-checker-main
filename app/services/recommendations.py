@@ -17,3 +17,10 @@ def generate_recommendations(job_skills, missing_skills):
         "If you have experience with these tools, include them in your Skills, Projects, or Experience section.",
         "Add 1–2 bullet points showing where you used these skills in real projects.",
     ]
+
+
+def recommend_sections(missing_sections):
+    if not missing_sections:
+        return []
+
+    return [f"We couldn't find these sections: {', '.join(missing_sections)}. If they apply to you, give each one a clear heading."]
