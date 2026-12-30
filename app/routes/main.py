@@ -1,3 +1,5 @@
+import os
+
 from flask import Blueprint, current_app, render_template, request
 
 from app.services.pdf_extractor import ResumeReadError, extract_text_from_pdf
@@ -14,22 +16,49 @@ ALLOWED_EXTENSIONS = {"pdf"}
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
+def is_too_large(file):
+    size = file.seek(0, os.SEEK_END)
+    file.seek(0)
+    return size > current_app.config["MAX_RESUME_MB"] * 1024 * 1024
+
+def render_form(error=None, job_description=None):
+    if job_description is None:
+        job_description = request.form.get("job_description", "") if request.method == "POST" else ""
+
+    return render_template(
+        "index.html",
+        error=error,
+        job_description=job_description,
+        max_resume_mb=current_app.config["MAX_RESUME_MB"],
+    )
+
+def too_large_message():
+    return f"That file is too large. Please upload a resume of up to {current_app.config['MAX_RESUME_MB']} MB."
+
+@main_bp.errorhandler(413)
+def request_too_large(error):
+    # The form cannot be read here, because Flask rejected the request before parsing it
+    return render_form(too_large_message(), job_description=""), 413
+
 @main_bp.route("/", methods=["GET", "POST"])
 def index():
     if request.method == "GET":
-        return render_template("index.html")
+        return render_form()
 
     resume_file = request.files.get("resume")
     job_description = request.form.get("job_description")
 
     if not resume_file or resume_file.filename == "":
-        return render_template("index.html", error="Please upload a resume PDF.")
+        return render_form("Please upload a resume PDF.")
 
     if not job_description or job_description.strip() == "":
-        return render_template("index.html", error="Please paste a job description.")
+        return render_form("Please paste a job description.")
 
     if not allowed_file(resume_file.filename):
-        return render_template("index.html", error="Only PDF resumes are allowed.")
+        return render_form("Only PDF resumes are allowed.")
+
+    if is_too_large(resume_file.stream):
+        return render_form(too_large_message()), 413
 
     # Read straight from the request, so the resume is never saved under a name
     try:
@@ -37,7 +66,7 @@ def index():
     except ResumeReadError as error:
         # Log only the error type, because the details can contain resume text
         current_app.logger.warning("Unreadable resume: %s", type(error.__cause__ or error).__name__)
-        return render_template("index.html", error=str(error))
+        return render_form(str(error))
 
     resume_skills, job_skills, matched, missing, extra = compare_skills(resume_text, job_description)
 
