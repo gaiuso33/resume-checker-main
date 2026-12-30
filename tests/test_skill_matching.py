@@ -3,7 +3,7 @@ import time
 from io import BytesIO
 
 import pytest
-from PyPDF2 import PdfReader
+from pypdf import PdfReader
 from reportlab.pdfgen import canvas
 
 from app import create_app

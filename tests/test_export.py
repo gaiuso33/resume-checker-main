@@ -2,7 +2,7 @@ import re
 from io import BytesIO
 
 import pytest
-from PyPDF2 import PdfReader
+from pypdf import PdfReader
 
 from app import create_app
 

@@ -1,7 +1,7 @@
 from io import BytesIO
 
 import pytest
-from PyPDF2 import PdfReader, PdfWriter
+from pypdf import PdfReader, PdfWriter
 from reportlab.pdfgen import canvas
 
 from app import create_app
@@ -18,10 +18,10 @@ def make_pdf(text=None):
     return buffer.getvalue()
 
 
-def encrypt(content, user_password):
+def encrypt(content, user_password, algorithm="RC4-128"):
     writer = PdfWriter()
     writer.add_page(PdfReader(BytesIO(content)).pages[0])
-    writer.encrypt(user_password, "owner-password")
+    writer.encrypt(user_password, "owner-password", algorithm=algorithm)
     buffer = BytesIO()
     writer.write(buffer)
     return buffer.getvalue()
@@ -53,8 +53,9 @@ def test_unreadable_pdf_shows_a_message_and_no_score(content, message):
     assert "Overall Score" not in response.text
 
 
-def test_pdf_that_opens_without_a_password_is_analyzed():
-    response = upload(encrypt(GOOD, ""))
+@pytest.mark.parametrize("algorithm", ["RC4-128", "AES-128", "AES-256"])
+def test_pdf_that_opens_without_a_password_is_analyzed(algorithm):
+    response = upload(encrypt(GOOD, "", algorithm))
 
     assert "Overall Score" in response.text
 
@@ -63,6 +64,6 @@ def test_unsupported_encryption_is_reported_as_locked(monkeypatch):
     def fail(self, password):
         raise NotImplementedError
 
-    monkeypatch.setattr(pdf_extractor.PyPDF2.PdfReader, "decrypt", fail)
+    monkeypatch.setattr(pdf_extractor.pypdf.PdfReader, "decrypt", fail)
 
     assert "password-protected" in upload(encrypt(GOOD, "")).text
