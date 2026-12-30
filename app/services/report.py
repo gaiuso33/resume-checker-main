@@ -13,6 +13,10 @@ SECTIONS = [
 ]
 
 
+def format_score(score):
+    return "Not available" if score is None else f"{score}%"
+
+
 def build_report(data):
     """Return the report as PDF bytes. Nothing is written to disk."""
     styles = getSampleStyleSheet()
@@ -20,9 +24,9 @@ def build_report(data):
 
     story = [
         Paragraph("Resume Checker Report", styles["Title"]),
-        Paragraph(f"<b>Overall Score:</b> {data['overall_score']}%", body),
-        Paragraph(f"<b>Skill Score:</b> {data['skill_score']}%", body),
-        Paragraph(f"<b>Structure Score:</b> {data['structure_score']}%", body),
+        Paragraph(f"<b>Overall Score:</b> {format_score(data['overall_score'])}", body),
+        Paragraph(f"<b>Skill Score:</b> {format_score(data['skill_score'])}", body),
+        Paragraph(f"<b>Structure Score:</b> {format_score(data['structure_score'])}", body),
     ]
 
     for title, field, empty_text in SECTIONS:

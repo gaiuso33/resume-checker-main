@@ -1,6 +1,13 @@
-def generate_recommendations(missing_skills):
+def generate_recommendations(job_skills, missing_skills):
+    if not job_skills:
+        return [
+            "We didn't recognise any skills in this job description, so we can't score the match.",
+            "Check that you pasted the full description, including the requirements.",
+            "If you did, compare its key terms with your resume yourself.",
+        ]
+
     if not missing_skills:
-        return ["Excellent match! Your resume already includes the major keywords from the job description."]
+        return ["Excellent match! Your resume includes every skill we recognised in the job description."]
 
     missing_list = ", ".join(missing_skills)
 

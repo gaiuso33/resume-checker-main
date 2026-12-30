@@ -44,13 +44,14 @@ def index():
     structure_score = calculate_structure_score(resume_text)
     overall_score = calculate_overall_score(skill_score, structure_score)
 
-    recommendations = generate_recommendations(missing)
+    recommendations = generate_recommendations(job_skills, missing)
     bullet_suggestions = rewrite_bullets(resume_text)
 
     return render_template(
         "result.html",
         overall_score=overall_score,
         skill_score=skill_score,
+        job_skill_count=len(job_skills),
         structure_score=structure_score,
         matched=matched,
         missing=missing,

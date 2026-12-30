@@ -16,15 +16,25 @@
       <a href="/" class="text-blue-400 hover:underline">← Analyze Another Resume</a>
     </div>
 
+    {% if not job_skill_count %}
+    <div role="status" class="bg-yellow-500/20 border border-yellow-500 text-yellow-100 p-4 rounded-lg mb-6">
+      We didn't recognise any skills in this job description, so we can't score the match.
+      Check that you pasted the full description, including the requirements.
+    </div>
+    {% endif %}
+
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
       <div class="bg-gray-900 border border-gray-800 rounded-xl p-5">
         <h2 class="text-gray-400 text-sm">Overall Score</h2>
-        <p class="text-4xl font-bold mt-2">{{ overall_score }}%</p>
+        <p class="text-4xl font-bold mt-2">{% if overall_score is none %}N/A{% else %}{{ overall_score }}%{% endif %}</p>
       </div>
 
       <div class="bg-gray-900 border border-gray-800 rounded-xl p-5">
         <h2 class="text-gray-400 text-sm">Skill Score</h2>
-        <p class="text-4xl font-bold mt-2">{{ skill_score }}%</p>
+        <p class="text-4xl font-bold mt-2">{% if skill_score is none %}N/A{% else %}{{ skill_score }}%{% endif %}</p>
+        {% if job_skill_count %}
+        <p class="text-gray-400 text-sm mt-1">Your resume shows {{ matched|length }} of the {{ job_skill_count }} skills we found in the job description</p>
+        {% endif %}
       </div>
 
       <div class="bg-gray-900 border border-gray-800 rounded-xl p-5">
@@ -33,6 +43,7 @@
       </div>
     </div>
 
+    {% if job_skill_count %}
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
       <div class="bg-gray-900 border border-gray-800 rounded-xl p-5">
         <h2 class="text-xl font-semibold mb-3">Skill Match Chart</h2>
@@ -44,6 +55,7 @@
         <canvas id="scoreChart" class="max-h-64"></canvas>
       </div>
     </div>
+    {% endif %}
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
       <div class="bg-gray-900 border border-gray-800 rounded-xl p-5">

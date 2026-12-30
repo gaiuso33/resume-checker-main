@@ -48,7 +48,7 @@ def test_resume_is_analyzed_without_being_saved(app, written_files):
     response = upload(app, make_pdf("Skills: python"))
 
     assert response.status_code == 200
-    assert "python" in response.text
+    assert "Python" in response.text
     assert written_files == []
 
 
