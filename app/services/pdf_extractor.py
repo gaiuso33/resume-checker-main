@@ -1,8 +1,6 @@
 import pypdf
 
-
-class ResumeReadError(Exception):
-    """The resume could not be read. The message is shown to the user."""
+from app.services.errors import ResumeReadError
 
 
 DAMAGED = "We couldn't read this PDF. It may be damaged or not a real PDF. Please export it again and retry."

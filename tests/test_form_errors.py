@@ -22,8 +22,8 @@ def submit(client, content, filename="cv.pdf"):
 
 
 @pytest.mark.parametrize("content, filename, message", [
-    (b"", "", "Please upload a resume PDF"),
-    (b"hello", "cv.txt", "Only PDF resumes are allowed"),
+    (b"", "", "Please upload a resume."),
+    (b"hello", "cv.txt", "Only PDF and Word (.docx) resumes are allowed"),
     (b"not a pdf", "cv.pdf", "may be damaged"),
     (b"x" * (5 * MB + 1), "cv.pdf", "too large"),
 ], ids=["no-file", "wrong-type", "damaged", "over-the-limit"])
