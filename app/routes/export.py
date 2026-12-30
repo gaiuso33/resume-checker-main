@@ -1,73 +1,45 @@
-import os
-from flask import Blueprint, request, send_file, current_app
-from reportlab.lib.pagesizes import letter
-from reportlab.pdfgen import canvas
 from datetime import datetime
+from io import BytesIO
+
+from flask import Blueprint, jsonify, request, send_file
+
+from app.services.report import build_report
 
 export_bp = Blueprint("export", __name__, url_prefix="/export")
 
+SCORE_FIELDS = ("overall_score", "skill_score", "structure_score")
+LIST_FIELDS = ("matched", "missing", "recommendations", "bullet_suggestions")
+
+
+def is_valid_report(data):
+    if not isinstance(data, dict):
+        return False
+
+    # type() rather than isinstance(), because True and False count as ints
+    scores_ok = all(
+        type(data.get(field)) is int and 0 <= data[field] <= 100
+        for field in SCORE_FIELDS
+    )
+    lists_ok = all(
+        isinstance(data.get(field, []), list)
+        and all(isinstance(item, str) for item in data.get(field, []))
+        for field in LIST_FIELDS
+    )
+    return scores_ok and lists_ok
+
+
 @export_bp.route("/pdf", methods=["POST"])
 def export_pdf():
-    data = request.json
+    data = request.get_json(silent=True)
+
+    if not is_valid_report(data):
+        return jsonify(error="The report data is missing or invalid."), 400
 
     filename = f"resume_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
-    file_path = os.path.join(current_app.config["REPORT_FOLDER"], filename)
 
-    c = canvas.Canvas(file_path, pagesize=letter)
-    width, height = letter
-
-    y = height - 50
-    c.setFont("Helvetica-Bold", 16)
-    c.drawString(50, y, "Resume Checker Report")
-
-    y -= 40
-    c.setFont("Helvetica", 12)
-    c.drawString(50, y, f"Overall Score: {data.get('overall_score')}%")
-
-    y -= 20
-    c.drawString(50, y, f"Skill Score: {data.get('skill_score')}%")
-    y -= 20
-    c.drawString(50, y, f"Structure Score: {data.get('structure_score')}%")
-
-    y -= 40
-    c.setFont("Helvetica-Bold", 13)
-    c.drawString(50, y, "Matched Skills:")
-    y -= 20
-    c.setFont("Helvetica", 11)
-
-    for skill in data.get("matched", []):
-        c.drawString(70, y, f"- {skill}")
-        y -= 15
-        if y < 80:
-            c.showPage()
-            y = height - 50
-
-    y -= 20
-    c.setFont("Helvetica-Bold", 13)
-    c.drawString(50, y, "Missing Skills:")
-    y -= 20
-    c.setFont("Helvetica", 11)
-
-    for skill in data.get("missing", []):
-        c.drawString(70, y, f"- {skill}")
-        y -= 15
-        if y < 80:
-            c.showPage()
-            y = height - 50
-
-    y -= 20
-    c.setFont("Helvetica-Bold", 13)
-    c.drawString(50, y, "Recommendations:")
-    y -= 20
-    c.setFont("Helvetica", 11)
-
-    for rec in data.get("recommendations", []):
-        c.drawString(70, y, f"- {rec}")
-        y -= 15
-        if y < 80:
-            c.showPage()
-            y = height - 50
-
-    c.save()
-
-    return send_file(file_path, as_attachment=True)
+    return send_file(
+        BytesIO(build_report(data)),
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=filename,
+    )

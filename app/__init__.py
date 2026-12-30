@@ -7,7 +7,6 @@ def create_app():
     app.config.from_object(Config)
 
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
-    os.makedirs(app.config["REPORT_FOLDER"], exist_ok=True)
 
     from app.routes.main import main_bp
     from app.routes.export import export_bp
