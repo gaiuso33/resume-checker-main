@@ -16,16 +16,13 @@
             Upload your resume and paste a job description to see how well your resume matches ATS requirements.
         </p>
 
-        {% if error %}
-        <div class="bg-red-500/20 border border-red-500 text-red-200 p-3 rounded-lg mb-5">
-            {{ error }}
-        </div>
-        {% endif %}
+        <div id="formError" role="alert" {% if not error %}hidden{% endif %}
+            class="bg-red-500/20 border border-red-500 text-red-200 p-3 rounded-lg mb-5">{{ error or "" }}</div>
 
-        <form method="POST" enctype="multipart/form-data" class="space-y-6">
+        <form id="resumeForm" method="POST" enctype="multipart/form-data" class="space-y-6">
 
             <div>
-                <label class="block font-semibold mb-2">Upload Resume (PDF)</label>
+                <label class="block font-semibold mb-2">Upload Resume (PDF, up to {{ max_resume_mb }} MB)</label>
                 <input type="file" name="resume" accept=".pdf"
                     class="w-full p-3 bg-gray-950 border border-gray-700 rounded-lg text-gray-200" />
             </div>
@@ -34,7 +31,7 @@
                 <label class="block font-semibold mb-2">Paste Job Description</label>
                 <textarea name="job_description" rows="8"
                     class="w-full p-3 bg-gray-950 border border-gray-700 rounded-lg text-gray-200"
-                    placeholder="Paste the job description here..."></textarea>
+                    placeholder="Paste the job description here...">{{ job_description }}</textarea>
             </div>
 
             <button type="submit"
@@ -47,7 +44,23 @@
             Built by Oluwole Gaius Ayokunle • Flask + TailwindCSS
         </p>
     </div>
-    
+
+    <script>
+        // Checked here too, because a file far over the limit is rejected
+        // before the server can read the job description
+        const maxResumeMb = {{ max_resume_mb }};
+
+        document.getElementById("resumeForm").addEventListener("submit", function (event) {
+            const file = this.elements.resume.files[0];
+            if (!file || file.size <= maxResumeMb * 1024 * 1024) return;
+
+            event.preventDefault();
+            const error = document.getElementById("formError");
+            error.textContent = `That file is too large. Please upload a resume of up to ${maxResumeMb} MB.`;
+            error.hidden = false;
+            error.scrollIntoView({ block: "center" });
+        });
+    </script>
 </body>
 
 </html>
