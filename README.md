@@ -1,12 +1,12 @@
 # Resume Checker
 
-Resume Checker Pro is a Flask-based ATS resume analyzer that allows users to upload a resume (PDF) and compare it against a job description. It generates a match score, identifies missing skills, and provides recommendations to improve the resume.
+Resume Checker Pro is a Flask-based ATS resume analyzer that allows users to upload a resume (PDF or Word) and compare it against a job description. It generates a match score, identifies missing skills, and provides recommendations to improve the resume.
 
 ## Live demo
 [Try Resume Checker Pro](https://resume-checker-main-2.onrender.com/)
 
 ## Features
-- Upload PDF resume and extract text
+- Upload a PDF or Word (.docx) resume and extract text
 - Paste job description for comparison
 - Skill match scoring (Matched, Missing, Extra skills)
 - Resume structure scoring
@@ -26,6 +26,7 @@ Skills are listed in `app/data/skills.json`, grouped by field. Each one has a li
 - TailwindCSS (UI)
 - Chart.js (Charts)
 - pypdf (PDF extraction)
+- python-docx (Word extraction)
 - ReportLab (PDF export)
 
 ## Setup Instructions

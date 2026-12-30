@@ -3,4 +3,5 @@ Werkzeug==3.1.9
 gunicorn==27.0.1
 # The crypto extra opens PDFs that use newer (AES) encryption
 pypdf[crypto]==7.4.2
+python-docx==1.2.0
 reportlab==5.2.0

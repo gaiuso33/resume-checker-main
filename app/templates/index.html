@@ -22,8 +22,8 @@
         <form id="resumeForm" method="POST" enctype="multipart/form-data" class="space-y-6">
 
             <div>
-                <label class="block font-semibold mb-2">Upload Resume (PDF, up to {{ max_resume_mb }} MB)</label>
-                <input type="file" name="resume" accept=".pdf"
+                <label class="block font-semibold mb-2">Upload Resume (PDF or Word .docx, up to {{ max_resume_mb }} MB)</label>
+                <input type="file" name="resume" accept=".pdf,.docx"
                     class="w-full p-3 bg-gray-950 border border-gray-700 rounded-lg text-gray-200" />
             </div>
 

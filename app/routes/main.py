@@ -2,7 +2,9 @@ import os
 
 from flask import Blueprint, current_app, render_template, request
 
-from app.services.pdf_extractor import ResumeReadError, extract_text_from_pdf
+from app.services.docx_extractor import extract_text_from_docx
+from app.services.errors import ResumeReadError
+from app.services.pdf_extractor import extract_text_from_pdf
 from app.services.skill_matcher import compare_skills
 from app.services.scoring import calculate_skill_score, calculate_structure_score, calculate_overall_score
 from app.services.recommendations import generate_recommendations, recommend_sections
@@ -11,10 +13,10 @@ from app.services.resume_optimizer import rewrite_bullets
 
 main_bp = Blueprint("main", __name__)
 
-ALLOWED_EXTENSIONS = {"pdf"}
+ALLOWED_EXTENSIONS = {"pdf", "docx"}
 
-def allowed_file(filename):
-    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+def file_extension(filename):
+    return filename.rpartition(".")[2].lower() if "." in filename else ""
 
 def is_too_large(file):
     size = file.seek(0, os.SEEK_END)
@@ -49,20 +51,24 @@ def index():
     job_description = request.form.get("job_description")
 
     if not resume_file or resume_file.filename == "":
-        return render_form("Please upload a resume PDF.")
+        return render_form("Please upload a resume.")
 
     if not job_description or job_description.strip() == "":
         return render_form("Please paste a job description.")
 
-    if not allowed_file(resume_file.filename):
-        return render_form("Only PDF resumes are allowed.")
+    extension = file_extension(resume_file.filename)
+    if extension not in ALLOWED_EXTENSIONS:
+        return render_form("Only PDF and Word (.docx) resumes are allowed.")
 
     if is_too_large(resume_file.stream):
         return render_form(too_large_message()), 413
 
     # Read straight from the request, so the resume is never saved under a name
     try:
-        resume_text = extract_text_from_pdf(resume_file.stream)
+        if extension == "docx":
+            resume_text = extract_text_from_docx(resume_file.stream)
+        else:
+            resume_text = extract_text_from_pdf(resume_file.stream)
     except ResumeReadError as error:
         # Log only the error type, because the details can contain resume text
         current_app.logger.warning("Unreadable resume: %s", type(error.__cause__ or error).__name__)
